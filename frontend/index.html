@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FashionNexus AI — BASP</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#050510;--surface:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--accent:#7c3aed;--accent2:#06b6d4;--gold:#f59e0b;--green:#10b981;--red:#ef4444;--text:#f1f5f9;--muted:#94a3b8;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden;}
+    .nebula-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+    .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.12;animation:drift 22s infinite alternate ease-in-out;}
+    .orb-1{width:700px;height:700px;background:#7c3aed;top:-250px;left:-250px;animation-duration:28s;}
+    .orb-2{width:500px;height:500px;background:#06b6d4;top:30%;right:-150px;animation-duration:20s;animation-delay:-10s;}
+    .orb-3{width:400px;height:400px;background:#f59e0b;bottom:-100px;left:35%;animation-duration:24s;animation-delay:-16s;}
+    @keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(60px,40px) scale(1.1);}}
+    .stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+    .star{position:absolute;width:2px;height:2px;background:white;border-radius:50%;animation:twinkle 3s infinite alternate;}
+    @keyframes twinkle{from{opacity:.1;}to{opacity:.8;}}
+    .app{position:relative;z-index:1;min-height:100vh;}
+
+    /* NAV */
+    nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;position:sticky;top:0;z-index:200;background:rgba(5,5,16,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+    .logo{display:flex;align-items:center;gap:.6rem;}
+    .logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#7c3aed,#06b6d4);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+    .logo-text{font-size:1rem;font-weight:700;letter-spacing:-.02em;}
+    .logo-text span{color:var(--accent2);}
+    .logo-badge{font-size:.58rem;background:linear-gradient(90deg,#7c3aed,#06b6d4);color:white;padding:2px 6px;border-radius:4px;font-family:'Space Mono',monospace;font-weight:700;}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:livepulse 1s infinite;margin-left:4px;}
+    @keyframes livepulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+    .live-label{font-size:.65rem;color:var(--green);font-family:'Space Mono',monospace;}
+    .nav-right{display:flex;align-items:center;gap:.75rem;}
+    .nav-stat{font-size:.7rem;color:var(--muted);font-family:'Space Mono',monospace;background:var(--surface);border:1px solid var(--border);padding:.3rem .65rem;border-radius:20px;}
+    .nav-stat b{color:var(--accent2);}
+
+    /* TICKER */
+    .ticker-wrap{background:rgba(245,158,11,.06);border-top:1px solid rgba(245,158,11,.15);border-bottom:1px solid rgba(245,158,11,.15);padding:.4rem 0;overflow:hidden;}
+    .ticker-inner{display:flex;gap:3rem;animation:ticker 40s linear infinite;white-space:nowrap;}
+    .ticker-item{font-size:.7rem;font-family:'Space Mono',monospace;color:var(--gold);}
+    .ticker-item.down{color:var(--green);}
+    .ticker-item.up{color:var(--red);}
+    @keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+    /* HERO */
+    .hero{display:flex;flex-direction:column;align-items:center;padding:4rem 1.5rem 2rem;text-align:center;}
+    .hero-eyebrow{font-size:.68rem;font-family:'Space Mono',monospace;letter-spacing:.18em;color:var(--accent2);margin-bottom:1.25rem;text-transform:uppercase;}
+    .hero-title{font-size:clamp(2rem,5.5vw,4rem);font-weight:700;line-height:1.08;letter-spacing:-.03em;margin-bottom:1.2rem;}
+    .hero-title .g{background:linear-gradient(135deg,#7c3aed 0%,#06b6d4 50%,#f59e0b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .hero-sub{font-size:.95rem;color:var(--muted);max-width:500px;line-height:1.6;margin-bottom:2.5rem;}
+    .nexus-wrap{position:relative;width:620px;max-width:100%;}
+    .nexus-ring{position:absolute;inset:-14px;border-radius:56px;background:linear-gradient(135deg,#7c3aed44,#06b6d433,#f59e0b22);filter:blur(10px);z-index:0;animation:pring 3s infinite;}
+    @keyframes pring{0%,100%{opacity:.5;transform:scale(1);}50%{opacity:1;transform:scale(1.02);}}
+    .nexus-search{position:relative;z-index:1;display:flex;align-items:center;gap:0;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:50px;padding:.45rem .45rem .45rem 1.4rem;box-shadow:0 0 60px rgba(124,58,237,0.2);backdrop-filter:blur(20px);}
+    .nexus-search input{flex:1;background:none;border:none;outline:none;color:white;font-family:'Space Grotesk',sans-serif;font-size:1rem;}
+    .nexus-search input::placeholder{color:var(--muted);}
+    .search-btn{background:linear-gradient(135deg,#7c3aed,#06b6d4);border:none;cursor:pointer;color:white;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.85rem;padding:.7rem 1.5rem;border-radius:40px;transition:all .2s;white-space:nowrap;}
+    .search-btn:hover{opacity:.9;transform:scale(1.02);}
+
+    /* CATEGORY NAV */
+    .cat-nav{padding:.75rem 1.5rem;display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);}
+    .cat-nav::-webkit-scrollbar{display:none;}
+    .cat-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:.78rem;padding:.4rem 1rem;border-radius:20px;cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:.4rem;}
+    .cat-btn:hover,.cat-btn.active{border-color:var(--accent);color:white;background:rgba(124,58,237,0.18);}
+    .cat-btn .badge{font-size:.6rem;background:rgba(124,58,237,0.3);color:var(--accent2);padding:1px 5px;border-radius:4px;}
+
+    /* STATS */
+    .stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;padding:.75rem 1.5rem;max-width:1200px;margin:0 auto;}
+    .scard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.85rem;text-align:center;}
+    .scard-val{font-size:1.4rem;font-weight:700;}
+    .scard-val.g{color:var(--green);}.scard-val.p{color:#a78bfa;}.scard-val.c{color:var(--accent2);}.scard-val.go{color:var(--gold);}
+    .scard-lbl{font-size:.68rem;color:var(--muted);margin-top:.2rem;}
+
+    /* SECTION */
+    .section{padding:1.25rem 1.5rem;max-width:1400px;margin:0 auto;}
+    .sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;}
+    .sec-title{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:.5rem;}
+    .sec-badge{font-size:.6rem;background:linear-gradient(90deg,#7c3aed,#06b6d4);color:white;padding:2px 7px;border-radius:4px;font-family:'Space Mono',monospace;}
+    .sort-row{display:flex;gap:.4rem;}
+    .sort-btn{font-size:.72rem;padding:.3rem .65rem;border-radius:6px;background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Space Grotesk',sans-serif;}
+    .sort-btn.active{color:white;border-color:var(--accent);background:rgba(124,58,237,0.2);}
+
+    /* PRODUCT GRID */
+    .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.85rem;}
+
+    /* CARD */
+    .pcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .3s;position:relative;}
+    .pcard:hover{border-color:rgba(124,58,237,.6);transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 30px rgba(124,58,237,.15);}
+    .pcard-img-wrap{position:relative;overflow:hidden;aspect-ratio:3/4;}
+    .pcard-img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+    .pcard:hover .pcard-img{transform:scale(1.06);}
+    .pcard-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(5,5,16,.9) 0%,transparent 55%);}
+    .trending-badge{position:absolute;top:9px;left:9px;background:rgba(124,58,237,.9);color:white;font-size:.6rem;padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px);}
+    .save-badge{position:absolute;top:9px;right:9px;background:rgba(16,185,129,.9);color:white;font-size:.6rem;font-weight:700;padding:3px 8px;border-radius:6px;font-family:'Space Mono',monospace;}
+    .save-badge.hot{background:rgba(245,158,11,.9);}
+    .price-flash{animation:flashprice .6s ease;}
+    @keyframes flashprice{0%,100%{background:var(--surface);}50%{background:rgba(16,185,129,.2);}}
+    .change-up{color:var(--red)!important;animation:flashr .8s;}
+    .change-down{color:var(--green)!important;animation:flashg .8s;}
+    @keyframes flashr{0%{opacity:0;}100%{opacity:1;}}
+    @keyframes flashg{0%{opacity:0;}100%{opacity:1;}}
+    .pcard-body{padding:.8rem;}
+    .pcard-brand{font-size:.62rem;color:var(--accent2);font-weight:600;letter-spacing:.08em;text-transform:uppercase;}
+    .pcard-name{font-size:.88rem;font-weight:600;margin:.2rem 0 .45rem;line-height:1.3;}
+    .pcard-footer{display:flex;align-items:center;justify-content:space-between;}
+    .best-price{font-size:1.15rem;font-weight:700;color:var(--green);}
+    .from-label{font-size:.62rem;color:var(--muted);}
+    .rating-row{font-size:.68rem;color:var(--muted);display:flex;align-items:center;gap:.3rem;margin-top:.3rem;}
+    .stars{color:var(--gold);}
+    .cmp-btn{width:100%;margin-top:.7rem;background:none;border:1px solid var(--border);color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:.75rem;padding:.45rem;border-radius:8px;cursor:pointer;transition:all .2s;}
+    .cmp-btn:hover{border-color:var(--accent);color:white;background:rgba(124,58,237,.15);}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(5,5,16,.88);backdrop-filter:blur(14px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:1.5rem;}
+    .modal{background:rgba(12,12,30,.97);border:1px solid rgba(255,255,255,.1);border-radius:24px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 60px rgba(124,58,237,.2);}
+    .modal-hdr{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;position:sticky;top:0;background:rgba(12,12,30,.97);z-index:2;}
+    .modal-title{font-size:1.1rem;font-weight:700;}
+    .modal-sub{font-size:.75rem;color:var(--muted);margin-top:.15rem;}
+    .modal-x{background:var(--surface);border:1px solid var(--border);color:var(--muted);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+    .modal-x:hover{color:white;border-color:var(--accent);}
+    .modal-body{padding:1.25rem 1.5rem;}
+
+    /* BASP Meter */
+    .basp-row{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.4rem;}
+    .basp-bar-wrap{height:10px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden;margin-bottom:.75rem;}
+    .basp-bar{height:100%;border-radius:10px;transition:width 1s ease;}
+    .savings-center{text-align:center;margin-bottom:1.25rem;}
+    .savings-big{font-size:1.9rem;font-weight:700;color:var(--green);}
+    .savings-lbl{font-size:.72rem;color:var(--muted);}
+
+    /* Platform rows */
+    .plat-list{display:flex;flex-direction:column;gap:.45rem;}
+    .plat-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.8rem 1rem;transition:all .2s;}
+    .plat-row.best{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.06);}
+    .plat-row.oos{opacity:.38;}
+    .plat-left{display:flex;align-items:center;gap:.7rem;}
+    .plat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+    .plat-name{font-size:.88rem;font-weight:500;}
+    .plat-ship{font-size:.65rem;color:var(--muted);}
+    .plat-right{display:flex;align-items:center;gap:.65rem;}
+    .plat-price{font-size:1rem;font-weight:700;}
+    .plat-total{font-size:.65rem;color:var(--muted);}
+    .best-tag{font-size:.58rem;background:var(--green);color:white;padding:2px 6px;border-radius:4px;font-weight:700;}
+    .oos-tag{font-size:.65rem;color:var(--muted);}
+    .visit-btn{font-size:.7rem;color:var(--accent2);text-decoration:none;border:1px solid rgba(6,182,212,.3);padding:4px 10px;border-radius:6px;transition:all .2s;cursor:pointer;background:none;font-family:'Space Grotesk',sans-serif;}
+    .visit-btn:hover{background:rgba(6,182,212,.1);}
+
+    /* AI PANEL in modal */
+    .ai-panel{background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(6,182,212,.05));border:1px solid rgba(124,58,237,.3);border-radius:14px;padding:1rem;margin-bottom:1.25rem;}
+    .ai-hdr{display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem;}
+    .ai-icon{width:30px;height:30px;background:linear-gradient(135deg,#7c3aed,#06b6d4);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;}
+    .ai-title-sm{font-size:.8rem;font-weight:600;color:var(--accent2);}
+    .ai-tip-text{font-size:.82rem;color:var(--muted);line-height:1.5;}
+    .color-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;}
+    .color-chip{padding:.25rem .6rem;border-radius:20px;font-size:.65rem;font-weight:600;color:white;}
+
+    /* AI AGENT FLOATING */
+    .agent-fab{position:fixed;bottom:1.5rem;right:1.5rem;z-index:500;width:58px;height:58px;background:linear-gradient(135deg,#7c3aed,#06b6d4);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 8px 32px rgba(124,58,237,.5);transition:all .3s;}
+    .agent-fab:hover{transform:scale(1.08);}
+    .agent-fab .notif{position:absolute;top:0;right:0;width:16px;height:16px;background:var(--green);border-radius:50%;border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:white;}
+    .agent-panel{position:fixed;bottom:5rem;right:1.5rem;z-index:500;width:380px;max-width:calc(100vw - 3rem);background:rgba(10,10,28,.97);border:1px solid rgba(124,58,237,.4);border-radius:20px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6),0 0 40px rgba(124,58,237,.2);display:flex;flex-direction:column;}
+    .agent-header{padding:1rem 1.25rem;background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.1));border-bottom:1px solid rgba(124,58,237,.2);display:flex;align-items:center;justify-content:space-between;}
+    .agent-title{font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:.5rem;}
+    .agent-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:.25rem;transition:color .2s;}
+    .agent-close:hover{color:white;}
+    .agent-msgs{flex:1;max-height:320px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem;scrollbar-width:thin;}
+    .msg{max-width:85%;padding:.65rem .9rem;border-radius:14px;font-size:.82rem;line-height:1.5;}
+    .msg.ai{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.25);align-self:flex-start;border-bottom-left-radius:4px;}
+    .msg.user{background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(6,182,212,.2));align-self:flex-end;border-bottom-right-radius:4px;}
+    .agent-input-area{padding:.75rem;border-top:1px solid var(--border);display:flex;gap:.5rem;}
+    .agent-input{flex:1;background:var(--surface);border:1px solid var(--border);color:white;font-family:'Space Grotesk',sans-serif;font-size:.82rem;padding:.55rem .9rem;border-radius:10px;outline:none;}
+    .agent-input:focus{border-color:var(--accent);}
+    .agent-send{background:linear-gradient(135deg,#7c3aed,#06b6d4);border:none;color:white;padding:.55rem .9rem;border-radius:10px;cursor:pointer;font-size:.85rem;transition:all .2s;}
+    .agent-send:hover{opacity:.9;}
+
+    /* Skin tone picker */
+    .skin-section{padding:.75rem 1rem;border-top:1px solid var(--border);}
+    .skin-label{font-size:.72rem;color:var(--muted);margin-bottom:.5rem;}
+    .skin-tones{display:flex;gap:.5rem;}
+    .skin-swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;transition:all .2s;border:2px solid transparent;}
+    .skin-swatch:hover,.skin-swatch.selected{border-color:white;transform:scale(1.1);}
+
+    /* Quick option chips */
+    .quick-chips{display:flex;gap:.35rem;flex-wrap:wrap;padding:.5rem 1rem;border-top:1px solid var(--border);}
+    .qchip{background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:.7rem;padding:.3rem .7rem;border-radius:20px;cursor:pointer;transition:all .2s;font-family:'Space Grotesk',sans-serif;}
+    .qchip:hover{border-color:var(--accent);color:white;}
+
+    /* Misc */
+    .loading{display:flex;gap:6px;align-items:center;justify-content:center;padding:3rem;}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:bounce 1.2s infinite;}
+    .dot:nth-child(2){animation-delay:.2s;background:var(--accent2);}
+    .dot:nth-child(3){animation-delay:.4s;background:var(--gold);}
+    @keyframes bounce{0%,80%,100%{transform:scale(.6);}40%{transform:scale(1);}}
+    .empty{text-align:center;padding:4rem 2rem;color:var(--muted);}
+    ::-webkit-scrollbar{width:4px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:rgba(124,58,237,.4);border-radius:4px;}
+    @media(max-width:600px){
+      .hero{padding:2.5rem 1rem 1.5rem;}
+      .hero-title{font-size:1.8rem;}
+      .stats-strip{grid-template-columns:repeat(2,1fr);}
+      .pgrid{grid-template-columns:repeat(2,1fr);gap:.6rem;}
+      .agent-panel{width:calc(100vw - 2rem);right:1rem;}
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef } = React;
+const API = 'http://localhost:8000';
+
+// ── Smart search URLs — every platform redirects to the actual product search ─
+const PLATFORM_SEARCH = {
+  'Amazon':          q => `https://www.amazon.com/s?k=${encodeURIComponent(q)}`,
+  'ASOS':            q => `https://www.asos.com/search/?q=${encodeURIComponent(q)}`,
+  'H&M':             q => `https://www2.hm.com/en_us/search-results.html?q=${encodeURIComponent(q)}`,
+  'Zara':            q => `https://www.zara.com/us/en/search?searchTerm=${encodeURIComponent(q)}`,
+  'Shein':           q => `https://us.shein.com/pdsearch/${encodeURIComponent(q)}/`,
+  'eBay':            q => `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q)}`,
+  'StockX':          q => `https://stockx.com/search?s=${encodeURIComponent(q)}`,
+  'GOAT':            q => `https://www.goat.com/sneakers?query=${encodeURIComponent(q)}`,
+  'Nordstrom':       q => `https://www.nordstrom.com/sr?origin=keywordsearch&keyword=${encodeURIComponent(q)}`,
+  "Levi's":          q => `https://www.levi.com/US/en_US/search?q=${encodeURIComponent(q)}`,
+  'Nike':            q => `https://www.nike.com/w?q=${encodeURIComponent(q)}&vst=${encodeURIComponent(q)}`,
+  'Adidas':          q => `https://www.adidas.com/us/search?q=${encodeURIComponent(q)}`,
+  'Mango':           q => `https://shop.mango.com/us/search?q=${encodeURIComponent(q)}`,
+  'Uniqlo':          q => `https://www.uniqlo.com/us/en/search?q=${encodeURIComponent(q)}`,
+  'COS':             q => `https://www.cosstores.com/en_gbp/search-results.html?q=${encodeURIComponent(q)}`,
+  'Arket':           q => `https://www.arket.com/en_gbp/search-results.html?q=${encodeURIComponent(q)}`,
+  'Reformation':     q => `https://www.thereformation.com/search?q=${encodeURIComponent(q)}`,
+  'Urban Outfitters':q => `https://www.urbanoutfitters.com/search?q=${encodeURIComponent(q)}`,
+  'PrettyLittleThing':q=> `https://www.prettylittlething.com/search?q=${encodeURIComponent(q)}`,
+  'Nordstrom Rack':  q => `https://www.nordstromrack.com/search?origin=keywordsearch&keyword=${encodeURIComponent(q)}`,
+  'Dr. Martens':     q => `https://www.drmartens.com/us/en/search?q=${encodeURIComponent(q)}`,
+  'North Face':      q => `https://www.thenorthface.com/search?Ntt=${encodeURIComponent(q)}`,
+  'REI':             q => `https://www.rei.com/search?q=${encodeURIComponent(q)}`,
+  'Vestiaire':       q => `https://www.vestiairecollective.com/search/?q=${encodeURIComponent(q)}`,
+  'Net-a-Porter':    q => `https://www.net-a-porter.com/en-gb/shop/search?q=${encodeURIComponent(q)}`,
+  'Eberjey':         q => `https://eberjey.com/search?q=${encodeURIComponent(q)}`,
+  'Skims':           q => `https://skims.com/pages/search-results?q=${encodeURIComponent(q)}`,
+  'Calvin Klein':    q => `https://www.calvinklein.us/search?q=${encodeURIComponent(q)}`,
+  'Ray-Ban':         q => `https://www.ray-ban.com/usa/sunglasses?q=${encodeURIComponent(q)}`,
+  'Baggu':           q => `https://baggu.com/search?q=${encodeURIComponent(q)}`,
+  'Etsy':            q => `https://www.etsy.com/search?q=${encodeURIComponent(q)}`,
+  'SNKRS':           q => `https://www.nike.com/w?q=${encodeURIComponent(q)}&vst=${encodeURIComponent(q)}`,
+};
+
+const getPlatformURL = (platform, productName, searchTerm) => {
+  const q = searchTerm || productName;
+  const fn = PLATFORM_SEARCH[platform];
+  return fn ? fn(q) : `https://www.google.com/search?q=${encodeURIComponent(platform + ' ' + q)}`;
+};
+
+// ── Skin tone → color palette ─────────────────────────────────────────────────
+const SKIN_PALETTES = {
+  s1: { label:'Very Fair', hex:'#FDDBB4', colors:['Navy Blue','Deep Burgundy','Forest Green','Charcoal','Plum','Rich Brown'], hex_colors:['#1a2e6e','#722f37','#228b22','#36454f','#8b008b','#8b4513'] },
+  s2: { label:'Fair',      hex:'#F5C9A2', colors:['Rose Pink','Lavender','Sky Blue','Soft Grey','Dusty Peach','Mint'], hex_colors:['#ff91a4','#e6e6fa','#87ceeb','#808080','#ffbba0','#98ff98'] },
+  s3: { label:'Light',     hex:'#E8A87C', colors:['Coral','Warm Beige','Terracotta','Mustard','Olive','Sage'], hex_colors:['#ff7f50','#f5f0e1','#c66b3d','#e1ad01','#808000','#b2ac88'] },
+  s4: { label:'Medium',    hex:'#C68642', colors:['Teal','Rust','Cobalt Blue','Warm White','Burnt Orange','Emerald'], hex_colors:['#008080','#b7410e','#0047ab','#f5f5dc','#cc5500','#50c878'] },
+  s5: { label:'Tan/Brown', hex:'#8D5524', colors:['Bright Orange','Cobalt Blue','Yellow','Off-White','Hot Pink','Lime'], hex_colors:['#ff6600','#0047ab','#ffd700','#fdf5e6','#ff69b4','#32cd32'] },
+  s6: { label:'Deep',      hex:'#3D1A00', colors:['Metallics','Electric Blue','Bright Red','White','Neon Green','Gold'], hex_colors:['#c0c0c0','#0000ff','#ff0000','#ffffff','#39ff14','#ffd700'] },
+};
+
+// ── Category config ───────────────────────────────────────────────────────────
+const CATEGORIES = [
+  {key:'',label:'✦ All',icon:'✦'},
+  {key:'t-shirts',label:'👕 T-Shirts',icon:'👕'},
+  {key:'shirts',label:'👔 Shirts',icon:'👔'},
+  {key:'hoodies',label:'🧥 Hoodies',icon:'🧥'},
+  {key:'jeans',label:'👖 Jeans',icon:'👖'},
+  {key:'trousers',label:'👗 Trousers',icon:'👗'},
+  {key:'dresses',label:'👗 Dresses',icon:'👗'},
+  {key:'skirts',label:'🩱 Skirts',icon:'🩱'},
+  {key:'innerwear',label:'🩲 Innerwear',icon:'🩲'},
+  {key:'outerwear',label:'🧤 Outerwear',icon:'🧤'},
+  {key:'sneakers',label:'👟 Sneakers',icon:'👟'},
+  {key:'accessories',label:'👜 Accessories',icon:'👜'},
+];
+
+const PLATFORM_COLORS = {
+  'Amazon':'#FF9900','ASOS':'#3a3a3a','H&M':'#CC0000','Zara':'#000','Shein':'#E0453C',
+  'eBay':'#E53238','StockX':'#14CC80','GOAT':'#0E0E0E',"Levi's":'#C41230',
+  'Nike':'#111','Adidas':'#000','Mango':'#9B5D38','Uniqlo':'#E00','COS':'#444',
+  'Arket':'#333','Reformation':'#4A4A4A','Urban Outfitters':'#202020',
+  'PrettyLittleThing':'#F97316','Nordstrom':'#1C1C1C','Nordstrom Rack':'#3B5998',
+  'Dr. Martens':'#1A1A1A','North Face':'#D4352E','REI':'#5B8D52',
+  'Skims':'#E8A0BF','Calvin Klein':'#333','Ray-Ban':'#c00','Vestiaire':'#B5A4A4',
+  'Net-a-Porter':'#111','Eberjey':'#E8A0BF',
+};
+
+function dealGrad(s){ return s>=65?'linear-gradient(90deg,#10b981,#34d399)':s>=35?'linear-gradient(90deg,#f59e0b,#fbbf24)':'linear-gradient(90deg,#ef4444,#f87171)'; }
+
+// ── Stars bg ─────────────────────────────────────────────────────────────────
+function Stars(){
+  const st=Array.from({length:70},(_,i)=>({id:i,x:Math.random()*100,y:Math.random()*100,s:Math.random()*1.5+.5,d:Math.random()*3}));
+  return <div className="stars">{st.map(s=><div key={s.id} className="star" style={{left:`${s.x}%`,top:`${s.y}%`,width:`${s.s}px`,height:`${s.s}px`,animationDelay:`${s.d}s`,animationDuration:`${2+Math.random()*2}s`}}/>)}</div>;
+}
+
+// ── Ticker ───────────────────────────────────────────────────────────────────
+function Ticker({products}){
+  if(!products.length) return null;
+  const items=[...products.slice(0,8),...products.slice(0,8)];
+  return(
+    <div className="ticker-wrap">
+      <div className="ticker-inner">
+        {items.map((p,i)=><span key={i} className="ticker-item">🔥 {p.name} — Best ${p.best_price?.price?.toFixed(2)} on {p.best_price?.platform} &nbsp;|&nbsp;</span>)}
+      </div>
+    </div>
+  );
+}
+
+// ── Product Card ─────────────────────────────────────────────────────────────
+function ProductCard({product:p, onOpen, prevPrice}){
+  const best=p.best_price;
+  const saving=p.max_savings||0;
+  const priceChanged=prevPrice && prevPrice !== best?.price;
+  const priceUp=prevPrice && best && best.price > prevPrice;
+  return(
+    <div className={`pcard ${priceChanged?'price-flash':''}`} onClick={()=>onOpen(p)}>
+      <div className="pcard-img-wrap">
+        <img className="pcard-img" src={p.image} alt={p.name} onError={e=>{e.target.src='https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=400';}}/>
+        <div className="pcard-overlay"/>
+        {p.trending_score>=90&&<div className="trending-badge">🔥 HOT</div>}
+        {saving>25&&<div className={`save-badge ${saving>60?'hot':''}`}>SAVE ${saving.toFixed(0)}</div>}
+      </div>
+      <div className="pcard-body">
+        <div className="pcard-brand">{p.brand}</div>
+        <div className="pcard-name">{p.name}</div>
+        <div className="pcard-footer">
+          <div>
+            <div className={`best-price ${priceChanged?(priceUp?'change-up':'change-down'):''}`}>
+              {best?`$${best.price.toFixed(2)}`:'—'}
+              {priceChanged&&<span style={{fontSize:'.65rem',marginLeft:'4px'}}>{priceUp?'↑':'↓'}</span>}
+            </div>
+            {best&&<div className="from-label">on {best.platform}</div>}
+          </div>
+          {saving>5&&<div style={{fontSize:'.65rem',color:'var(--green)',background:'rgba(16,185,129,.12)',border:'1px solid rgba(16,185,129,.3)',padding:'3px 7px',borderRadius:'6px',fontWeight:600}}>Save ${saving.toFixed(0)}</div>}
+        </div>
+        <div className="rating-row">
+          <span className="stars">{'★'.repeat(Math.round(p.rating))}</span>
+          <span>{p.rating} ({(p.reviews||0).toLocaleString()})</span>
+        </div>
+        <button className="cmp-btn" onClick={e=>{e.stopPropagation();onOpen(p);}}>
+          ⚡ Compare {p.prices.length} Platforms
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── BASP Modal ────────────────────────────────────────────────────────────────
+function BASPModal({product:p, onClose, skinTone}){
+  const total=x=>x.price+(x.shipping||0);
+  const inStock=p.prices.filter(x=>x.in_stock);
+  const sorted=[...p.prices].sort((a,b)=>total(a)-total(b));
+  const best=inStock.length?inStock.reduce((a,b)=>total(a)<total(b)?a:b):null;
+  const maxP=Math.max(...p.prices.map(x=>x.price));
+  const savings=best?maxP-total(best):0;
+  const pct=maxP>0?(savings/maxP)*100:0;
+  const st=skinTone?SKIN_PALETTES[skinTone]:null;
+  const searchTerm=p.search_term||p.name;
+
+  const styleTips={
+    casual:"Layer with basics and let one statement piece shine.",
+    elegant:"Less is more — choose one focal point and keep accessories minimal.",
+    streetwear:"Mix high and low for an authentic street look. Proportion is everything.",
+    minimalist:"Stick to a neutral palette and let silhouette do the talking.",
+    retro:"Anchor vintage pieces with modern basics to avoid a costume vibe.",
+    edgy:"Contrast textures — soft against structured, matte against shine.",
+    "business casual":"A blazer elevates any outfit. Fit is more important than brand.",
+    resort:"Breathable fabrics and relaxed fits. Let the destination inspire the color.",
+    thermal:"Layer over a fitted base. Tuck in to show your waistline.",
+    everyday:"The best innerwear is the one you forget you're wearing.",
+    "night out":"Confidence is the accessory. Keep makeup and accessories complementary.",
+    preppy:"Plaid, plaid, plaid. Pair with chunky loafers and a structured bag.",
+    sporty:"Match your energy — bright colors on cardio days, neutrals for strength training.",
+    boho:"Mix textures and prints freely. Layer delicate jewelry for the full effect.",
+    classic:"Quality over quantity. One pair of classic shades elevates any outfit.",
+  };
+
+  return(
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e=>e.stopPropagation()}>
+        <div className="modal-hdr">
+          <div>
+            <div className="modal-title">{p.name}</div>
+            <div className="modal-sub">by {p.brand} · {p.category} · {p.gender}</div>
+          </div>
+          <button className="modal-x" onClick={onClose}>✕</button>
+        </div>
+        <div className="modal-body">
+
+          {/* AI Style panel */}
+          <div className="ai-panel">
+            <div className="ai-hdr">
+              <div className="ai-icon">✦</div>
+              <div className="ai-title-sm">AI Style Advisor</div>
+            </div>
+            <div className="ai-tip-text">{styleTips[p.style]||"Wear what makes you feel confident — that's always in style."}</div>
+            {st&&(
+              <div style={{marginTop:'.6rem'}}>
+                <div style={{fontSize:'.68rem',color:'var(--muted)',marginBottom:'.3rem'}}>Recommended colors for your skin tone ({st.label}):</div>
+                <div className="color-chips">
+                  {st.colors.map((c,i)=><span key={i} className="color-chip" style={{background:st.hex_colors[i]}}>{c}</span>)}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* BASP Meter */}
+          <div className="basp-row"><span>BASP Savings Score</span><span style={{color:'var(--green)',fontWeight:700}}>{pct.toFixed(0)}% savings available</span></div>
+          <div className="basp-bar-wrap"><div className="basp-bar" style={{width:`${pct}%`,background:dealGrad(pct)}}/></div>
+          {best&&<div className="savings-center"><div className="savings-big">${savings.toFixed(2)}</div><div className="savings-lbl">Max savings vs. highest price — buy on {best.platform}</div></div>}
+
+          {/* Platform list */}
+          <div className="plat-list">
+            {sorted.map((pl,i)=>{
+              const searchURL=getPlatformURL(pl.platform,p.name,searchTerm);
+              const isBest=best&&pl.platform===best.platform&&pl.in_stock;
+              return(
+                <div key={i} className={`plat-row ${isBest?'best':''} ${!pl.in_stock?'oos':''}`}>
+                  <div className="plat-left">
+                    <div className="plat-dot" style={{background:PLATFORM_COLORS[pl.platform]||'#888'}}/>
+                    <div>
+                      <div className="plat-name">{pl.platform}</div>
+                      <div className="plat-ship">{pl.shipping>0?`+$${pl.shipping} shipping`:'Free shipping'}</div>
+                    </div>
+                  </div>
+                  <div className="plat-right">
+                    <div>
+                      <div className="plat-price" style={{color:pl.in_stock?(isBest?'var(--green)':'var(--text)'):'var(--muted)'}}>${pl.price.toFixed(2)}</div>
+                      {pl.shipping>0&&<div className="plat-total">Total: ${total(pl).toFixed(2)}</div>}
+                    </div>
+                    {isBest&&<span className="best-tag">BEST</span>}
+                    {!pl.in_stock&&<span className="oos-tag">Out of stock</span>}
+                    {pl.in_stock&&(
+                      <a className="visit-btn" href={searchURL} target="_blank" rel="noopener noreferrer">
+                        Shop →
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── AI Style Agent ────────────────────────────────────────────────────────────
+const AGENT_GREET=[
+  "Hi! I'm your AI Style Advisor. Tell me your style vibe or let me analyze your skin tone for personalized color recommendations! 🎨",
+];
+
+const STYLE_RESPONSES={
+  minimalist:"Minimalist vibes ✦ I recommend building around a capsule wardrobe: white tee, dark jeans, tailored coat, white sneakers. Stick to a 5-color palette max.",
+  streetwear:"Streetwear mode activated 🔥 Think oversized fits, bold graphics, and mixed silhouettes. Pair chunky sneakers with straight-leg jeans and a statement hoodie.",
+  elegant:"Classic elegance 💫 Invest in a silk slip dress, tailored blazer, and quality leather bag. Neutral palette with one statement accessory is the formula.",
+  casual:"Casual comfort done right 😌 Wide-leg jeans + fitted tee + white sneakers = the effortless formula. Add a denim jacket for layering.",
+  boho:"Free spirit energy 🌿 Mix textures: lace, denim, crochet. Layered jewelry, earthy tones, and flowy silhouettes.",
+  office:"Power dressing 💼 Tailored trousers, crisp shirt or blouse, pointed-toe heels or loafers. A structured bag completes the look.",
+  night:"Night out look 🌙 Bodycon or satin slip dress, strappy heels, minimal jewelry. Let one element be bold — the outfit or the accessories, not both.",
+  summer:"Summer ready ☀️ Linen wide-leg pants + crop top + sandals. Opt for breathable fabrics and colors that reflect the sun.",
+};
+
+const AI_QUICK_ACTIONS=['Minimalist style','Streetwear look','Office outfit','Summer vibe','Date night','Skin tone colors'];
+
+function AgentPanel({open, onClose, skinTone, setSkinTone}){
+  const [msgs,setMsgs]=useState([{role:'ai',text:AGENT_GREET[0]}]);
+  const [input,setInput]=useState('');
+  const msgsRef=useRef(null);
+
+  useEffect(()=>{if(msgsRef.current)msgsRef.current.scrollTop=msgsRef.current.scrollHeight;},[msgs]);
+
+  const addMsg=(role,text)=>setMsgs(m=>[...m,{role,text}]);
+
+  const getReply=(txt)=>{
+    const t=txt.toLowerCase();
+    if(t.includes('skin')||t.includes('tone')||t.includes('color')) return "Let me analyze your skin tone! Select your tone below and I'll recommend the most flattering color palettes for your wardrobe. 🎨";
+    if(t.includes('minimal')) return STYLE_RESPONSES.minimalist;
+    if(t.includes('street')||t.includes('hype')) return STYLE_RESPONSES.streetwear;
+    if(t.includes('elegant')||t.includes('formal')||t.includes('chic')) return STYLE_RESPONSES.elegant;
+    if(t.includes('casual')) return STYLE_RESPONSES.casual;
+    if(t.includes('boho')||t.includes('free')) return STYLE_RESPONSES.boho;
+    if(t.includes('office')||t.includes('work')||t.includes('business')) return STYLE_RESPONSES.office;
+    if(t.includes('night')||t.includes('party')||t.includes('club')) return STYLE_RESPONSES.night;
+    if(t.includes('summer')||t.includes('beach')) return STYLE_RESPONSES.summer;
+    if(t.includes('budget')||t.includes('cheap')) return "Smart shopping! For budget picks I recommend checking H&M, Shein, and ASOS first — our BASP engine will find the lowest price across platforms automatically. 💰";
+    if(t.includes('luxury')||t.includes('premium')) return "For luxury pieces, our BASP engine searches Vestiaire Collective, Net-a-Porter, and Nordstrom. You can often find great deals on preloved luxury via StockX or Vestiaire. ✨";
+    if(t.includes('jeans')) return "Jeans tip: High-waist flares are dominating 2026. For men, slim dark-wash is timeless. Check our Jeans category and use BASP to find the lowest price on your size. 👖";
+    if(t.includes('shoe')||t.includes('sneaker')) return "Sneaker game strong! AF1s and Air Jordan 1s are evergreen investments. For limited releases, StockX and GOAT are your best bet. Our BASP modal shows both. 👟";
+    if(t.includes('hello')||t.includes('hi')||t.includes('hey')) return "Hey! Ready to style you up. Ask me about any style, occasion, or let me recommend colors for your skin tone! 👋";
+    return "Great question! Try searching for that in our BASP search above and I'll find you the best deal across all platforms. Or ask me about a specific style (minimalist, streetwear, elegant, casual, boho)! 🛍️";
+  };
+
+  const send=(txt)=>{
+    const msg=txt||input.trim();
+    if(!msg) return;
+    addMsg('user',msg);
+    setInput('');
+    setTimeout(()=>addMsg('ai',getReply(msg)),600);
+  };
+
+  if(!open) return null;
+  return(
+    <div className="agent-panel">
+      <div className="agent-header">
+        <div className="agent-title"><div style={{width:24,height:24,background:'linear-gradient(135deg,#7c3aed,#06b6d4)',borderRadius:6,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12}}>✦</div>AI Style Advisor</div>
+        <button className="agent-close" onClick={onClose}>✕</button>
+      </div>
+      <div className="agent-msgs" ref={msgsRef}>
+        {msgs.map((m,i)=><div key={i} className={`msg ${m.role}`}>{m.text}</div>)}
+      </div>
+
+      {/* Skin tone picker */}
+      <div className="skin-section">
+        <div className="skin-label">🎨 Select your skin tone for color recommendations:</div>
+        <div className="skin-tones">
+          {Object.entries(SKIN_PALETTES).map(([key,val])=>(
+            <div key={key} title={val.label} className={`skin-swatch ${skinTone===key?'selected':''}`}
+              style={{background:val.hex}}
+              onClick={()=>{
+                setSkinTone(key);
+                addMsg('ai',`Perfect! For your ${val.label} skin tone, the most flattering colors are: ${val.colors.slice(0,4).join(', ')}. I've also applied these to your price comparison panels. Try filtering our products to find items in these shades! 🌟`);
+              }}/>
+          ))}
+        </div>
+      </div>
+
+      {/* Quick action chips */}
+      <div className="quick-chips">
+        {AI_QUICK_ACTIONS.map((a,i)=><button key={i} className="qchip" onClick={()=>send(a)}>{a}</button>)}
+      </div>
+
+      {/* Input */}
+      <div className="agent-input-area">
+        <input className="agent-input" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&send()} placeholder="Ask about style, skin tone, trends…"/>
+        <button className="agent-send" onClick={()=>send()}>→</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Main App ─────────────────────────────────────────────────────────────────
+function App(){
+  const [products,setProducts]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [query,setQuery]=useState('');
+  const [activeCat,setActiveCat]=useState('');
+  const [sort,setSort]=useState('trending');
+  const [selected,setSelected]=useState(null);
+  const [agentOpen,setAgentOpen]=useState(false);
+  const [skinTone,setSkinTone]=useState(null);
+  const [stats,setStats]=useState(null);
+  const [prevPrices,setPrevPrices]=useState({});
+  const [lastUpdated,setLastUpdated]=useState(new Date());
+  const inputRef=useRef(null);
+
+  // ── Fetch products ─────────────────────────────────────────────────────────
+  const fetchProducts=useCallback(async(q='',cat='',srt='trending')=>{
+    setLoading(true);
+    try{
+      const p=new URLSearchParams({sort:srt,limit:50});
+      if(q) p.set('q',q);
+      if(cat) p.set('category',cat);
+      const res=await fetch(`${API}/api/search?${p}`);
+      const data=await res.json();
+      setProducts(data.results||[]);
+    }catch{
+      setProducts(getMockProducts());
+    }
+    setLoading(false);
+    setLastUpdated(new Date());
+  },[]);
+
+  useEffect(()=>{fetchProducts('','',sort);},[]);
+
+  useEffect(()=>{
+    fetch(`${API}/api/stats`).then(r=>r.json()).then(setStats).catch(()=>{
+      setStats({total_products:28,total_price_points:140,platforms_monitored:15,avg_savings_per_item:32.40});
+    });
+  },[]);
+
+  // ── Real-time price simulation (polls every 4 seconds) ──────────────────────
+  useEffect(()=>{
+    if(!products.length) return;
+    const interval=setInterval(()=>{
+      setPrevPrices(prev=>{
+        const snap={};
+        products.forEach(p=>{if(p.best_price) snap[p.id]=p.best_price.price;});
+        return snap;
+      });
+      setProducts(prev=>prev.map(p=>{
+        if(!p.best_price) return p;
+        const delta=(Math.random()-.5)*2; // ±$1 fluctuation
+        const newPrice=Math.max(p.best_price.price+delta,5);
+        return{
+          ...p,
+          best_price:{...p.best_price,price:parseFloat(newPrice.toFixed(2))},
+          prices:p.prices.map(pl=>pl.platform===p.best_price.platform?{...pl,price:parseFloat(newPrice.toFixed(2))}:pl)
+        };
+      }));
+      setLastUpdated(new Date());
+    },4000);
+    return()=>clearInterval(interval);
+  },[products.length]);
+
+  const doSearch=()=>fetchProducts(query,activeCat,sort);
+  const pickCat=(cat)=>{const n=cat===activeCat?'':cat;setActiveCat(n);fetchProducts(query,n,sort);};
+  const pickSort=(s)=>{setSort(s);fetchProducts(query,activeCat,s);};
+
+  const catCounts={};
+  products.forEach(p=>{catCounts[p.category]=(catCounts[p.category]||0)+1;});
+
+  return(
+    <div className="app">
+      <Stars/>
+      <div className="nebula-bg"><div className="orb orb-1"/><div className="orb orb-2"/><div className="orb orb-3"/></div>
+
+      {/* NAV */}
+      <nav>
+        <div className="logo">
+          <div className="logo-icon">✦</div>
+          <div className="logo-text">Fashion<span>Nexus</span> AI</div>
+          <div className="logo-badge">BASP</div>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:'.5rem'}}>
+          <div className="live-dot"/>
+          <span className="live-label">LIVE</span>
+        </div>
+        <div className="nav-right">
+          {stats&&<><div className="nav-stat"><b>{stats.platforms_monitored}</b> platforms</div><div className="nav-stat">Avg save <b>${stats.avg_savings_per_item?.toFixed(0)}</b></div></>}
+          <div className="nav-stat" style={{color:'var(--muted)',fontSize:'.6rem'}}>Updated {lastUpdated.toLocaleTimeString()}</div>
+        </div>
+      </nav>
+
+      {/* TICKER */}
+      <Ticker products={products}/>
+
+      {/* HERO */}
+      <div className="hero">
+        <div className="hero-eyebrow">✦ AI-Powered Fashion Price Intelligence · 15+ Platforms</div>
+        <h1 className="hero-title">Find the <span className="g">Best Available</span><br/>Shopping Price — Live</h1>
+        <p className="hero-sub">BASP scans every major fashion platform in real time. Click any product → see all prices → land directly on the cheapest retailer's search page.</p>
+        <div className="nexus-wrap">
+          <div className="nexus-ring"/>
+          <div className="nexus-search">
+            <input ref={inputRef} value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&doSearch()} placeholder="Search any item, brand, color, or style…"/>
+            <button className="search-btn" onClick={doSearch}>⚡ Find Best Price</button>
+          </div>
+        </div>
+      </div>
+
+      {/* CATEGORY NAV */}
+      <div className="cat-nav">
+        {CATEGORIES.map(c=>(
+          <button key={c.key} className={`cat-btn ${activeCat===c.key?'active':''}`} onClick={()=>pickCat(c.key)}>
+            {c.label}
+            {c.key&&catCounts[c.key]&&<span className="badge">{catCounts[c.key]}</span>}
+          </button>
+        ))}
+      </div>
+
+      {/* STATS */}
+      {stats&&(
+        <div className="stats-strip">
+          <div className="scard"><div className="scard-val p">{stats.total_products}+</div><div className="scard-lbl">Items Tracked</div></div>
+          <div className="scard"><div className="scard-val c">{stats.platforms_monitored}</div><div className="scard-lbl">Platforms Scanned</div></div>
+          <div className="scard"><div className="scard-val g">${stats.avg_savings_per_item?.toFixed(2)}</div><div className="scard-lbl">Avg. Savings</div></div>
+          <div className="scard"><div className="scard-val go">{stats.total_price_points}+</div><div className="scard-lbl">Live Price Points</div></div>
+        </div>
+      )}
+
+      {/* PRODUCTS */}
+      <div className="section">
+        <div className="sec-header">
+          <div className="sec-title">
+            {query?`Results for "${query}"`:activeCat?CATEGORIES.find(c=>c.key===activeCat)?.label||activeCat:'🔥 All Products'}
+            <span className="sec-badge">{products.length} found</span>
+          </div>
+          <div className="sort-row">
+            {[['trending','🔥 Trending'],['price_asc','Price ↑'],['price_desc','Price ↓'],['rating','⭐ Top']].map(([v,l])=>(
+              <button key={v} className={`sort-btn ${sort===v?'active':''}`} onClick={()=>pickSort(v)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        {loading?<div className="loading"><div className="dot"/><div className="dot"/><div className="dot"/></div>
+        :products.length===0?<div className="empty"><div style={{fontSize:'2.5rem',marginBottom:'1rem'}}>🔍</div><p>No results for "<b>{query}</b>"</p></div>
+        :(
+          <div className="pgrid">
+            {products.map(p=><ProductCard key={p.id} product={p} onOpen={setSelected} prevPrice={prevPrices[p.id]}/>)}
+          </div>
+        )}
+      </div>
+
+      {/* MODAL */}
+      {selected&&<BASPModal product={selected} onClose={()=>setSelected(null)} skinTone={skinTone}/>}
+
+      {/* AI AGENT */}
+      <AgentPanel open={agentOpen} onClose={()=>setAgentOpen(false)} skinTone={skinTone} setSkinTone={setSkinTone}/>
+      <button className="agent-fab" onClick={()=>setAgentOpen(o=>!o)} title="AI Style Advisor">
+        ✦
+        {!agentOpen&&<div className="notif">AI</div>}
+      </button>
+    </div>
+  );
+}
+
+// ── Mock data (API fallback) ───────────────────────────────────────────────────
+function getMockProducts(){
+  return[
+    {id:'t001',name:'Essential White Crew Neck T-Shirt',brand:'Uniqlo',category:'t-shirts',gender:'unisex',color:'white',style:'minimalist',image:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400',tags:['basic','cotton'],prices:[{platform:'H&M',price:9.99,shipping:0,in_stock:true},{platform:'Amazon',price:12.99,shipping:0,in_stock:true},{platform:'Uniqlo',price:14.99,shipping:0,in_stock:true},{platform:'ASOS',price:13.99,shipping:3.99,in_stock:true}],best_price:{platform:'H&M',price:9.99,shipping:0},max_savings:5.00,rating:4.7,reviews:18420,trending_score:91,search_term:'white crew neck t-shirt'},
+    {id:'sn001',name:'Air Jordan 1 Retro High OG',brand:'Nike',category:'sneakers',gender:'unisex',color:'red/white',style:'streetwear',image:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400',tags:['jordan','iconic'],prices:[{platform:'eBay',price:249.99,shipping:9.99,in_stock:true},{platform:'GOAT',price:275.00,shipping:11.99,in_stock:true},{platform:'StockX',price:285.00,shipping:13.99,in_stock:true},{platform:'Nike',price:180.00,shipping:0,in_stock:false}],best_price:{platform:'eBay',price:249.99,shipping:9.99},max_savings:35.01,rating:4.9,reviews:34200,trending_score:99,search_term:'Air Jordan 1 Retro High Chicago'},
+    {id:'j002',name:'High-Waist Flare Jeans',brand:"Levi's",category:'jeans',gender:'women',color:'blue',style:'retro',image:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=400',tags:['flare','retro'],prices:[{platform:'eBay',price:55.00,shipping:6.99,in_stock:true},{platform:'Amazon',price:69.99,shipping:0,in_stock:true},{platform:'ASOS',price:74.99,shipping:3.99,in_stock:true},{platform:"Levi's",price:89.99,shipping:0,in_stock:true}],best_price:{platform:'eBay',price:55.00,shipping:6.99},max_savings:34.99,rating:4.7,reviews:14200,trending_score:94,search_term:'high waist flare jeans women vintage'},
+    {id:'d001',name:'Silk Midi Slip Dress — Champagne',brand:'Reformation',category:'dresses',gender:'women',color:'champagne',style:'elegant',image:'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?w=400',tags:['silk','elegant'],prices:[{platform:'Amazon',price:129.99,shipping:0,in_stock:true},{platform:'eBay',price:120.00,shipping:7.99,in_stock:true},{platform:'Reformation',price:198.00,shipping:0,in_stock:true}],best_price:{platform:'eBay',price:120.00,shipping:7.99},max_savings:78.00,rating:4.8,reviews:3420,trending_score:88,search_term:'silk midi slip dress champagne'},
+    {id:'in001',name:'Seamless Wireless Bra — Nude',brand:'Skims',category:'innerwear',gender:'women',color:'nude',style:'everyday',image:'https://images.unsplash.com/photo-1571513800374-df1bbe650e56?w=400',tags:['wireless','seamless'],prices:[{platform:'Shein',price:14.99,shipping:4.99,in_stock:true},{platform:'Amazon',price:38.99,shipping:0,in_stock:true},{platform:'ASOS',price:42.00,shipping:3.99,in_stock:true},{platform:'Nordstrom',price:52.00,shipping:0,in_stock:true}],best_price:{platform:'Shein',price:14.99,shipping:4.99},max_savings:37.01,rating:4.5,reviews:23870,trending_score:90,search_term:'seamless wireless bra nude'},
+    {id:'o001',name:'Puffer Bomber Jacket — Olive',brand:'Zara',category:'outerwear',gender:'unisex',color:'olive',style:'streetwear',image:'https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=400',tags:['puffer','bomber'],prices:[{platform:'Shein',price:49.99,shipping:4.99,in_stock:true},{platform:'H&M',price:89.99,shipping:0,in_stock:true},{platform:'Amazon',price:99.99,shipping:0,in_stock:true},{platform:'Zara',price:129.99,shipping:0,in_stock:true}],best_price:{platform:'Shein',price:49.99,shipping:4.99},max_savings:80.00,rating:4.5,reviews:7820,trending_score:91,search_term:'puffer bomber jacket olive'},
+  ];
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
